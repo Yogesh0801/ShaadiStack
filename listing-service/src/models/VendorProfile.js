@@ -11,7 +11,11 @@ const vendorProfileSchema = new mongoose.Schema({
     required: true
   },
   description: String,
-  location: String
+  location: String,
+  approved: {
+    type: Boolean,
+    default: false
+  }
 }, { timestamps: true });
 
 module.exports = mongoose.model('VendorProfile', vendorProfileSchema);

@@ -14,6 +14,10 @@ const userSchema = new mongoose.Schema({
     type: String,
     enum: ['CUSTOMER', 'VENDOR', 'ADMIN'],
     default: 'CUSTOMER'
+  },
+  blocked: {
+    type: Boolean,
+    default: false
   }
 }, { timestamps: true });
 

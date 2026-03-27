@@ -4,6 +4,7 @@ const cors = require('cors');
 const morgan = require('morgan');
 const connectDB = require('./config/db');
 const bookingRoutes = require('./routes/bookingRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 app.use(express.json());
@@ -14,6 +15,7 @@ app.use(morgan('dev'));
 connectDB();
 
 app.use('/', bookingRoutes);
+app.use('/admin', adminRoutes);
 
 app.get('/health', (req, res) => res.json({ status: 'Booking Service OK' }));
 
