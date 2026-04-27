@@ -1,0 +1,47 @@
+pipeline {
+  agent any
+  options {
+    ansiColor('xterm')
+    timestamps()
+  }
+  parameters {
+    string(name: 'DOCKER_REGISTRY', defaultValue: '', description: 'Optional Docker registry endpoint, e.g. myregistry.azurecr.io')
+    string(name: 'DOCKER_TAG', defaultValue: '', description: 'Docker image tag for this service')
+    credentials(name: 'REGISTRY_CREDENTIALS_ID', description: 'Credentials for Docker registry push')
+  }
+  environment {
+    SERVICE_NAME = 'listing-service'
+  }
+  stages {
+    stage('Install Dependencies') {
+      steps {
+        sh 'npm install'
+      }
+    }
+    stage('Docker Build') {
+      steps {
+        script {
+          def imageTag = params.DOCKER_TAG?.trim() ? params.DOCKER_TAG.trim() : env.BUILD_NUMBER
+          def imageName = params.DOCKER_REGISTRY?.trim() ? "${params.DOCKER_REGISTRY.trim()}/${SERVICE_NAME}:${imageTag}" : "${SERVICE_NAME}:${imageTag}"
+          def image = docker.build(imageName)
+          if (params.DOCKER_REGISTRY?.trim()) {
+            if (!params.REGISTRY_CREDENTIALS_ID?.trim()) {
+              error('REGISTRY_CREDENTIALS_ID is required when DOCKER_REGISTRY is provided.')
+            }
+            docker.withRegistry("https://${params.DOCKER_REGISTRY.trim()}", params.REGISTRY_CREDENTIALS_ID) {
+              image.push()
+              image.push('latest')
+            }
+          } else {
+            echo 'DOCKER_REGISTRY not set: skipping image push.'
+          }
+        }
+      }
+    }
+  }
+  post {
+    always {
+      archiveArtifacts artifacts: 'package.json', allowEmptyArchive: true
+    }
+  }
+}
